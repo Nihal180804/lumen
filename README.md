@@ -34,15 +34,15 @@ A calm place to actually *read*, not another tab in your browser. It's a single
 desktop app — no accounts, no cloud, no telemetry. Your PDFs, notes, and
 conversations never leave your computer.
 
-| | Feature | |
-|---|---|---|
-| 📖 | **Read any PDF** — smooth vertical scrolling, resizable, zoom, page memory | <img src="docs/screenshots/reader.jpg" width="240" alt="Reader"/> |
-| 💬 | **Chat with your book** — **hybrid retrieval (BM25 + dense embeddings, fused with RRF)** → rerank → grounded answers with **clickable citations that jump to the source page**, fully local | <img src="docs/screenshots/chat.jpg" width="240" alt="Chat with citations"/> |
-| 🎨 | **5 themes × light/dark** — Paper, Glassmorphism, Midnight, Sakura, Forest | |
-| 🖼️ | **Ambient wallpapers** you can switch between (or add your own) | |
-| 🎵 | **Lofi player** + generated **rain / wind / waves** ambience | |
-| 📝 | **Notes** (handwritten fonts, export to PDF) · ✅ **Planner** · ⏳ **Focus timer** | |
-| 🔒 | **Private by default** — offline, no accounts, nothing phones home | |
+| | Feature |
+|---|---|
+| 📖 | **Read any PDF** — smooth vertical scrolling, resizable, zoom, page memory |
+| 💬 | **Chat with your book** — **hybrid retrieval (BM25 + dense embeddings, fused with RRF)** → rerank → grounded answers with **clickable citations that jump to the source page**, fully local |
+| 🎨 | **5 themes × light/dark** — Paper, Glassmorphism, Midnight, Sakura, Forest |
+| 🖼️ | **Ambient wallpapers** you can switch between (or add your own) |
+| 🎵 | **Lofi player** + generated **rain / wind / waves** ambience |
+| 📝 | **Notes** (handwritten fonts, export to PDF) · ✅ **Planner** · ⏳ **Focus timer** |
+| 🔒 | **Private by default** — offline, no accounts, nothing phones home |
 
 **Reader + chat side by side** — ask about the open book, get a grounded answer with a citation that jumps to the source page:
 
