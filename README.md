@@ -7,7 +7,8 @@
 **A cozy, offline-first reading desk for your laptop.**
 Drop in a PDF and read it in a warm lofi study space — with music, ambient
 sounds, notes, a planner, a focus timer, and a **private AI that answers
-questions about the book you're reading**. Everything runs on your machine.
+questions about the book you're reading** — grounded in the source with
+**hybrid retrieval** and clickable page citations. Everything runs on your machine.
 
 <br/>
 
@@ -36,7 +37,7 @@ conversations never leave your computer.
 | | Feature | |
 |---|---|---|
 | 📖 | **Read any PDF** — smooth vertical scrolling, resizable, zoom, page memory | <img src="docs/screenshots/reader.jpg" width="240" alt="Reader"/> |
-| 💬 | **Chat with your book** — grounded answers with **clickable citations that jump to the source page**, fully local | <img src="docs/screenshots/chat.jpg" width="240" alt="Chat with citations"/> |
+| 💬 | **Chat with your book** — **hybrid retrieval (BM25 + dense embeddings, fused with RRF)** → rerank → grounded answers with **clickable citations that jump to the source page**, fully local | <img src="docs/screenshots/chat.jpg" width="240" alt="Chat with citations"/> |
 | 🎨 | **5 themes × light/dark** — Paper, Glassmorphism, Midnight, Sakura, Forest | |
 | 🖼️ | **Ambient wallpapers** you can switch between (or add your own) | |
 | 🎵 | **Lofi player** + generated **rain / wind / waves** ambience | |
@@ -99,7 +100,7 @@ whole thing in ~5 minutes.
 You'll need **[Node.js 18+](https://nodejs.org)**.
 
 ```bash
-git clone https://github.com/<your-username>/lumen.git
+git clone https://github.com/Nihal180804/lumen.git
 cd lumen
 
 npm install
@@ -162,10 +163,13 @@ flowchart TD
   work under Electron's `file://`.
 - **RAG server** (`backend/rag/`) does the retrieval-augmented generation:
   extracts PDF text **page-by-page**, chunks it, embeds each chunk, and stores a
-  flat-file vector index. On a question it embeds the query, does cosine search,
-  and streams an answer back with **citations that carry the source page** — so
-  clicking a citation jumps the reader to exactly where the answer came from.
-  Deep-dive: [`backend/rag/README.md`](backend/rag/README.md).
+  flat-file index holding both dense vectors and a BM25 keyword index. On a
+  question it rewrites follow-ups into a standalone query, runs **hybrid
+  retrieval — dense cosine similarity fused with BM25 via reciprocal-rank fusion
+  (RRF)** — then **reranks** the candidate pool (GPU-gated) and streams a grounded
+  answer back with **citations that carry the source page** — so clicking a
+  citation jumps the reader to exactly where the answer came from. Deep-dive:
+  [`backend/rag/README.md`](backend/rag/README.md).
 - **Models** run in **Ollama** locally (GPU-accelerated automatically — see
   [MODELS.md](MODELS.md)), or you can switch to a hosted API in the chat's ⚙
   settings.
@@ -183,8 +187,10 @@ sequenceDiagram
     RAG-->>UI: indexed ✓ (book saved)
     You->>UI: ask a question
     UI->>RAG: question + book id
+    RAG->>LLM: rewrite follow-up into a standalone query
     RAG->>LLM: embed query
-    RAG->>RAG: cosine search top-k chunks
+    RAG->>RAG: hybrid search — dense cosine + BM25, fused with RRF
+    RAG->>LLM: rerank candidate pool → top-k (GPU-gated)
     RAG->>LLM: prompt with retrieved passages
     LLM-->>RAG: streamed answer
     RAG-->>UI: tokens + citations (with page #)
@@ -199,7 +205,7 @@ sequenceDiagram
 |---|---|
 | UI | React 18 (CRA), custom CSS design system, `react-pdf` |
 | Shell | Electron 31, electron-builder (NSIS / AppImage / deb) |
-| Assistant | Node + Express, `pdf-parse`, flat-file cosine vector store, SSE streaming |
+| Assistant | Node + Express, `pdf-parse`, hybrid retrieval (dense cosine + BM25, RRF) + LLM rerank, flat-file store, SSE streaming |
 | Models | Ollama (local) or any OpenAI-compatible endpoint |
 
 ## 📁 Project structure
